@@ -286,8 +286,13 @@ export function EditorVenda({ modo, documento, origem }: { modo: ModoEditor; doc
   }
 
   async function abrirPdf() {
+    // abre a janela já (evita bloqueio de pop-up) e aponta para o PDF depois de salvar
+    const janela = window.open("about:blank", "_blank");
     const v = await garantirSalvo();
-    if (v) window.open(`/api/orcamentos/${v.token_publico}/pdf`, "_blank");
+    if (!v) return janela?.close();
+    const url = `/api/orcamentos/${v.token_publico}/pdf`;
+    if (janela) janela.location.href = url;
+    else window.open(url, "_blank");
   }
 
   async function enviarWhatsApp() {
