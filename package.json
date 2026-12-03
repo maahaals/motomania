@@ -7,13 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "./scripts/db-reset-local.sh && vitest run tests/db"
+    "test:db": "./scripts/db-reset-local.sh && vitest run tests/db",
+    "test:unit": "vitest run tests/unit"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
+    "fast-xml-parser": "^5.12.1",
     "jsbarcode": "^3.12.3",
     "lucide-react": "^1.87.0",
     "next": "15.5.29",

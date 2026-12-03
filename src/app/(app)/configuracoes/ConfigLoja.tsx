@@ -61,6 +61,9 @@ export function ConfigLoja({ config }: { config: Config | null }) {
           <Campo rotulo="Desconto máximo no balcão (%)">
             <Entrada inputMode="decimal" value={String(p.desconto_max_percentual_balcao ?? "")} onChange={(e) => setP("desconto_max_percentual_balcao", parseNumero(e.target.value))} />
           </Campo>
+          <Campo rotulo="Margem padrão p/ produto novo da nota (%)">
+            <Entrada inputMode="decimal" value={String(p.markup_padrao ?? "")} onChange={(e) => setP("markup_padrao", parseNumero(e.target.value))} />
+          </Campo>
         </div>
       </Cartao>
       <Aviso tipo="ok">{msg}</Aviso>
