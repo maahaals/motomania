@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-chama-50: #fff4ec;
+  --color-chama-100: #ffe4d1;
+  --color-chama-200: #ffc49e;
+  --color-chama-300: #ff9e63;
+  --color-chama-400: #ff8133;
+  --color-chama-500: #ff6a00;
+  --color-chama-600: #e85d00;
+  --color-chama-700: #bf4500;
+  --color-sangue-700: #9a0000;
+  --color-sangue-800: #7a0000;
+  --color-ouro-400: #ffe81a;
+  --color-carvao-900: #1c1c1c;
+  --color-carvao-800: #262626;
+  --color-carvao-700: #333333;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+html, body { height: 100%; }
+body { background: #f4f4f5; color: #18181b; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* Tabelas densas para o balcão */
+.tabela { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.tabela th { position: sticky; top: 0; background: #fafafa; text-align: left; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .03em; color: #52525b; padding: .5rem .6rem; border-bottom: 1px solid #e4e4e7; white-space: nowrap; z-index: 1; }
+.tabela td { padding: .45rem .6rem; border-bottom: 1px solid #f1f1f3; vertical-align: top; }
+.tabela tbody tr:hover { background: #fff7f0; }
+.tabela tbody tr[aria-selected="true"] { background: #ffe4d1; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
 }
