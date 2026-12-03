@@ -1,5 +1,7 @@
-import { EmConstrucao } from "@/components/EmConstrucao";
+import { EditorVenda } from "@/components/vendas/EditorVenda";
 
-export default function Page() {
-  return <EmConstrucao titulo="Novo Orçamento" fase="Fase 3" itens={["Orçamento sem baixar o estoque", "PDF e WhatsApp"]} />;
+export const metadata = { title: "Novo Orçamento" };
+
+export default function NovoOrcamento() {
+  return <EditorVenda key="novo-orcamento" modo="orcamento" />;
 }

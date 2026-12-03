@@ -10,6 +10,7 @@
     "test:db": "./scripts/db-reset-local.sh && vitest run tests/db"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
@@ -18,6 +19,7 @@
     "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {

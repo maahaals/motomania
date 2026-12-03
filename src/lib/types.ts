@@ -67,3 +67,76 @@ export const PAPEIS: Record<Papel, string> = {
   balcao: "Balcão",
   mecanico: "Mecânico",
 };
+
+export interface Cliente {
+  id: number;
+  tipo_pessoa: "F" | "J";
+  nome: string;
+  nome_fantasia: string | null;
+  cpf_cnpj: string | null;
+  rg_ie: string | null;
+  email: string | null;
+  telefone: string | null;
+  celular: string | null;
+  cep: string | null;
+  endereco: string | null;
+  numero: string | null;
+  complemento: string | null;
+  bairro: string | null;
+  cidade: string | null;
+  uf: string | null;
+  codigo_municipio_ibge: string | null;
+  data_nascimento: string | null;
+  observacoes: string | null;
+  ativo: boolean;
+}
+
+export type TipoVenda = "venda" | "direta" | "orcamento";
+export type StatusVenda = "aberto" | "enviado" | "aprovado" | "recusado" | "convertido" | "finalizada" | "cancelada";
+export type FormaPagamento = "dinheiro" | "pix" | "debito" | "credito" | "boleto" | "outro";
+
+export interface Venda {
+  id: number;
+  tipo: TipoVenda;
+  numero: number;
+  status: StatusVenda;
+  cliente_id: number | null;
+  cliente_nome: string | null;
+  cliente_telefone: string | null;
+  vendedor_id: string | null;
+  subtotal: number;
+  desconto_itens: number;
+  desconto: number;
+  total: number;
+  observacoes: string | null;
+  validade: string | null;
+  orcamento_id: number | null;
+  venda_id: number | null;
+  token_publico: string;
+  nota_solicitada: boolean;
+  finalizada_em: string | null;
+  cancelada_em: string | null;
+  motivo_cancelamento: string | null;
+  created_at: string;
+}
+
+export interface VendaItem {
+  id: number;
+  venda_id: number;
+  ordem: number;
+  produto_id: number;
+  descricao: string;
+  codigo_barras: string | null;
+  numero_fabricante: string | null;
+  unidade: string;
+  quantidade: number;
+  preco_unitario: number;
+  desconto: number;
+  total: number;
+}
+
+export interface Pagamento {
+  forma: FormaPagamento;
+  valor: number;
+  parcelas: number;
+}

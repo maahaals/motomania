@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
-  Barcode, Boxes, ChevronDown, ClipboardList, FileText, Home, LogOut, Menu, Receipt, Search, Settings, ShoppingCart, Tags, Truck, Wrench, BarChart3, Layers,
+  Barcode, Boxes, ChevronDown, ClipboardList, FileText, Home, LogOut, Menu, Receipt, Search, Settings, ShoppingCart, Tags, Truck, Wrench, BarChart3, Layers, Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAtalhos } from "@/hooks/useBarcodeScanner";
@@ -36,6 +36,7 @@ const MENU: Grupo[] = [
       { href: "/vendas/direta", rotulo: "Venda Direta", icone: <Receipt size={16} />, tecla: "F3" },
       { href: "/vendas/orcamentos", rotulo: "Orçamentos", icone: <ClipboardList size={16} />, tecla: "F7" },
       { href: "/vendas", rotulo: "Histórico de vendas", icone: <FileText size={16} /> },
+      { href: "/clientes", rotulo: "Clientes", icone: <Users size={16} /> },
     ],
   },
   {
@@ -87,7 +88,7 @@ export function Shell({ perfil, children }: { perfil: Perfil; children: ReactNod
     <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-3 text-sm">
       <LinkMenu href="/" ativo={path === "/"} icone={<Home size={18} />} rotulo="Início" />
       {MENU.filter((g) => pode(g.papeis)).map((g) => (
-        <details key={g.titulo} open={path.startsWith(g.base)} className="group">
+        <details key={g.titulo} open={path.startsWith(g.base) || (g.base === "/vendas" && path.startsWith("/clientes"))} className="group">
           <summary className="flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 text-zinc-300 hover:bg-carvao-700 hover:text-white">
             {g.icone}
             <span className="flex-1">{g.titulo}</span>

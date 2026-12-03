@@ -1,5 +1,7 @@
-import { EmConstrucao } from "@/components/EmConstrucao";
+import { ListaDocumentos } from "@/components/vendas/ListaDocumentos";
 
-export default function Page() {
-  return <EmConstrucao titulo="Orçamentos" fase="Fase 3" itens={["Orçamento sem baixar o estoque", "Converter em venda", "PDF profissional", "Enviar pelo WhatsApp"]} />;
+export const metadata = { title: "Orçamentos" };
+
+export default function Orcamentos() {
+  return <ListaDocumentos orcamentos />;
 }
