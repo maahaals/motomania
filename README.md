@@ -46,7 +46,8 @@ O leitor de código de barras funciona em qualquer tela de consulta/venda/O.S., 
 - **Vercel:** projeto `motomania`, deploy automático a cada push na branch `main`.
 - **Primeiro acesso:** crie o usuário do dono em Supabase → Authentication → Users → *Add user* (marque *Auto Confirm*).
   O primeiro usuário vira administrador. Os demais são criados pela tela **Configurações** do sistema.
-- **Variável obrigatória na Vercel:** `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API Keys → *secret/service_role*),
-  usada só no servidor para criar usuários.
+- **Usuários:** o administrador cria funcionários e redefine senhas em **Configurações** (funções `admin_criar_usuario` /
+  `admin_redefinir_senha` no banco, só para admin). Não é preciso a chave *service_role* na Vercel.
+  Cada usuário troca a própria senha clicando no seu nome, no rodapé do menu.
 - **Recomendado:** em Supabase → Authentication → Sign In / Providers, desative *Allow new users to sign up*.
   (Mesmo ligado, quem se cadastra por fora nasce inativo e sem acesso.)

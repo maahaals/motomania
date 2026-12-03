@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
-  Barcode, Boxes, ChevronDown, ClipboardList, FileText, Home, LogOut, Menu, Receipt, Search, Settings, ShoppingCart, Tags, Truck, Wrench, BarChart3, Layers, Users,
+  Barcode, Boxes, ChevronDown, ClipboardList, FileText, Home, LogOut, Menu, Receipt, Search, Settings, ShoppingCart, Tags, Truck, Wrench, BarChart3, Layers, Users, ListChecks, UserCog,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAtalhos } from "@/hooks/useBarcodeScanner";
@@ -44,6 +44,8 @@ const MENU: Grupo[] = [
     itens: [
       { href: "/os/nova", rotulo: "Nova O.S.", icone: <Wrench size={16} />, tecla: "F6" },
       { href: "/os", rotulo: "Ordens de Serviço", icone: <ClipboardList size={16} /> },
+      { href: "/os/servicos", rotulo: "Serviços padrão", icone: <ListChecks size={16} /> },
+      { href: "/os/tecnicos", rotulo: "Técnicos", icone: <UserCog size={16} />, papeis: GESTAO },
     ],
   },
   {
@@ -127,7 +129,7 @@ export function Shell({ perfil, children }: { perfil: Perfil; children: ReactNod
         </Link>
         {nav}
         <div className="border-t border-carvao-700 px-4 py-3 text-xs text-zinc-400">
-          <div className="truncate font-medium text-zinc-200">{perfil.nome}</div>
+          <Link href="/minha-senha" className="block truncate font-medium text-zinc-200 hover:text-white" title="Trocar minha senha">{perfil.nome}</Link>
           <div className="flex items-center justify-between">
             <span>{PAPEIS[perfil.papel]}</span>
             <form action="/sair" method="post">

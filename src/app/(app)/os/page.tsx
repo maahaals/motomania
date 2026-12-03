@@ -1,5 +1,7 @@
-import { EmConstrucao } from "@/components/EmConstrucao";
+import { ListaOS } from "@/components/os/ListaOS";
+
+export const metadata = { title: "Ordens de Serviço" };
 
 export default function Page() {
-  return <EmConstrucao titulo="Ordens de Serviço" fase="Fase 4" itens={["Filtros por status, período, cliente, placa, prioridade e técnico", "Histórico completo"]} />;
+  return <ListaOS />;
 }

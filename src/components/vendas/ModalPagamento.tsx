@@ -21,7 +21,7 @@ const ATALHOS: { forma: FormaPagamento; icone: React.ReactNode }[] = [
 
 /** Recebimento: várias formas de pagamento, troco no dinheiro. */
 export function ModalPagamento({
-  aberto, total, aoFechar, aoConfirmar, processando, erro, permiteNota, notaInicial,
+  aberto, total, aoFechar, aoConfirmar, processando, erro, permiteNota, notaInicial, titulo = "Recebimento", rotuloConfirmar = "Finalizar venda",
 }: {
   aberto: boolean;
   total: number;
@@ -31,6 +31,8 @@ export function ModalPagamento({
   erro: string;
   permiteNota: boolean;
   notaInicial?: boolean;
+  titulo?: string;
+  rotuloConfirmar?: string;
 }) {
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [nota, setNota] = useState(!!notaInicial);
@@ -83,7 +85,7 @@ export function ModalPagamento({
   });
 
   return (
-    <Modal aberto={aberto} aoFechar={aoFechar} titulo="Recebimento" largura="max-w-xl">
+    <Modal aberto={aberto} aoFechar={aoFechar} titulo={titulo} largura="max-w-xl">
       <div className="flex flex-col gap-4">
         <div className="rounded-lg bg-carvao-900 px-4 py-3 text-center text-white">
           <div className="text-xs uppercase text-zinc-400">Total a receber</div>
@@ -150,7 +152,7 @@ export function ModalPagamento({
 
         <Aviso>{erro}</Aviso>
         <Botao ref={confirmarRef} tamanho="lg" disabled={!pronto || processando} onClick={() => aoConfirmar(pagamentos, troco, nota)}>
-          {processando ? "Finalizando..." : "Finalizar venda (F10)"}
+          {processando ? "Processando..." : `${rotuloConfirmar} (F10)`}
         </Botao>
       </div>
     </Modal>
