@@ -85,7 +85,7 @@ export function PainelEstoque({ produto, movimentos, codigosAdicionais }: { prod
       >
         <div className="grid grid-cols-3 gap-2 text-center">
           <Num rotulo="Em estoque" valor={quantidade(produto.estoque_atual)} />
-          <Num rotulo="Reservado (O.S.)" valor={quantidade(produto.estoque_reservado)} cor="text-amber-700" />
+          <Num rotulo="Reservado (O.S.)" valor={quantidade(produto.estoque_reservado)} cor={Number(produto.estoque_reservado) > 0 ? "text-amber-700" : "text-zinc-400"} />
           <Num rotulo="Disponível" valor={quantidade(produto.estoque_disponivel)} cor={Number(produto.estoque_disponivel) > 0 ? "text-emerald-700" : "text-red-600"} />
         </div>
         <div className="mt-3 text-xs text-zinc-500">Custo médio: {dinheiro(produto.custo_medio)}</div>

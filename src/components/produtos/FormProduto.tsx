@@ -23,6 +23,10 @@ function deProduto(p: Produto): Form {
     const v = (p as unknown as Record<string, unknown>)[k];
     f[k] = typeof v === "boolean" ? v : v == null ? "" : String(v);
   }
+  // valores no formato brasileiro (vírgula)
+  f.preco_venda = Number(p.preco_venda).toFixed(2).replace(".", ",");
+  f.preco_custo = Number(p.preco_custo).toFixed(2).replace(".", ",");
+  f.estoque_minimo = String(Number(p.estoque_minimo)).replace(".", ",");
   return f;
 }
 
