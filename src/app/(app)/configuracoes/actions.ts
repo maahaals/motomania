@@ -17,13 +17,17 @@ export async function criarUsuario(form: FormData): Promise<{ erro?: string }> {
     const nome = String(form.get("nome") || "").trim();
     const papel = String(form.get("papel") || "balcao") as Papel;
     if (!email || senha.length < 6 || !nome) return { erro: "Preencha nome, e-mail e senha (mínimo 6 caracteres)." };
-    const { error } = await supabaseAdmin().auth.admin.createUser({
+    const admin = supabaseAdmin();
+    const { data, error } = await admin.auth.admin.createUser({
       email,
       password: senha,
       email_confirm: true,
-      user_metadata: { nome, papel },
+      user_metadata: { nome },
     });
     if (error) return { erro: error.message };
+    // o perfil nasce inativo; o administrador ativa com o papel escolhido
+    const { error: e2 } = await admin.from("perfis").update({ papel, ativo: true, nome }).eq("id", data.user.id);
+    if (e2) return { erro: e2.message };
     revalidatePath("/configuracoes");
     return {};
   } catch (e) {

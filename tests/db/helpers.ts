@@ -19,7 +19,13 @@ export async function criarUsuario(c: Client, nome: string, papel = "balcao") {
     `insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id`,
     [`${nome}@teste.local`, { nome, papel }],
   );
-  return r.rows[0].id as string;
+  const id = r.rows[0].id as string;
+  // simula o administrador definindo papel e ativando (tela de Configurações)
+  await c.query(
+    "update perfis set papel = $2, ativo = true where id = $1 and exists (select 1 from perfis where papel = 'admin' and id <> $1)",
+    [id, papel],
+  );
+  return id;
 }
 
 /** Executa como um usuário autenticado (RLS aplicada), dentro de uma transação. */

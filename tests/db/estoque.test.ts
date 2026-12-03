@@ -29,6 +29,17 @@ async function novoProduto(user: string, dados: Record<string, unknown>) {
 }
 
 describe("perfis", () => {
+  it("usuário criado fora do sistema nasce inativo e sem acesso", async () => {
+    const r = await c.query(
+      `insert into auth.users (email, raw_user_meta_data) values ('intruso@x.com', '{"papel":"admin"}') returning id`,
+    );
+    const p = await c.query("select papel, ativo from perfis where id=$1", [r.rows[0].id]);
+    expect(p.rows[0]).toEqual({ papel: "balcao", ativo: false });
+    const vis = await como(c, r.rows[0].id, () => c.query("select count(*)::int n from produtos"));
+    expect(vis.rows[0].n).toBe(0);
+    await c.query("delete from auth.users where id=$1", [r.rows[0].id]);
+  });
+
   it("primeiro usuário é admin, os demais respeitam o papel", async () => {
     const r = await c.query("select nome, papel from perfis order by created_at, nome");
     const papeis = Object.fromEntries(r.rows.map((x) => [x.nome, x.papel]));

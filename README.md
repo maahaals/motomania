@@ -40,3 +40,13 @@ Testes do banco (Postgres 16 local):
 ## Atalhos
 F2 Consulta de preço · F3 Venda direta · F4 Nova venda · F6 Nova O.S. · F7 Novo orçamento.
 O leitor de código de barras funciona em qualquer tela de consulta/venda/O.S., mesmo sem clicar no campo.
+
+## Implantação (produção)
+- **Supabase:** projeto `motomania` (São Paulo). Migrations em `supabase/migrations/`, aplicadas em ordem.
+- **Vercel:** projeto `motomania`, deploy automático a cada push na branch `main`.
+- **Primeiro acesso:** crie o usuário do dono em Supabase → Authentication → Users → *Add user* (marque *Auto Confirm*).
+  O primeiro usuário vira administrador. Os demais são criados pela tela **Configurações** do sistema.
+- **Variável obrigatória na Vercel:** `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API Keys → *secret/service_role*),
+  usada só no servidor para criar usuários.
+- **Recomendado:** em Supabase → Authentication → Sign In / Providers, desative *Allow new users to sign up*.
+  (Mesmo ligado, quem se cadastra por fora nasce inativo e sem acesso.)
