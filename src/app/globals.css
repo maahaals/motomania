@@ -32,4 +32,8 @@ body { background: #f4f4f5; color: #18181b; }
 @media print {
   .no-print { display: none !important; }
   body { background: white; }
+  .h-screen, main { height: auto !important; overflow: visible !important; }
+  main { padding: 0 !important; }
+  .tabela th { position: static; }
+  .quebra-evitar { break-inside: avoid; }
 }

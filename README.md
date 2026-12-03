@@ -12,7 +12,8 @@ src/app/(app)/         telas do sistema (com menu)
 src/app/imprimir/      páginas de impressão (etiquetas, O.S., orçamento)
 src/components/        componentes (pesquisa de produtos, etiqueta, UI)
 src/lib/               utilidades, tipos, modelos de etiqueta / ZPL
-tests/db/              testes das regras do banco (estoque, busca, permissões)
+tests/db/              testes das regras do banco (estoque, vendas, O.S., notas, fiscal, relatórios)
+tests/unit/            testes de leitura de XML e montagem das notas fiscais
 public/brand/          logo vetorizada
 ```
 
@@ -51,3 +52,42 @@ O leitor de código de barras funciona em qualquer tela de consulta/venda/O.S., 
   Cada usuário troca a própria senha clicando no seu nome, no rodapé do menu.
 - **Recomendado:** em Supabase → Authentication → Sign In / Providers, desative *Allow new users to sign up*.
   (Mesmo ligado, quem se cadastra por fora nasce inativo e sem acesso.)
+
+## Notas de entrada (compras)
+- **Estoque → Notas de entrada:** importe o XML da NF-e do fornecedor (um ou vários arquivos) ou use
+  **Buscar notas na SEFAZ** (com o provedor fiscal configurado, traz as NF-e emitidas contra o CNPJ da loja).
+- **Conciliação item a item** antes de dar entrada: o sistema sugere o produto pelo vínculo já aprendido com o
+  fornecedor (código do fornecedor → produto) ou pelo código de barras. Cada item pode ser vinculado a um produto
+  existente, cadastrado como novo (só quando o usuário decide) ou ignorado.
+- Ao confirmar: soma a quantidade, recalcula o custo médio, atualiza custo/preço e grava o vínculo com o fornecedor.
+  Gerente/admin pode estornar a entrada.
+
+## Fiscal (notas de saída)
+Estrutura pronta para conectar o provedor de emissão na implantação. Hoje está implementado o adaptador da
+**Focus NFe** (API v2) e um modo **simulação** (treinamento, sem valor fiscal). Outro provedor pode ser ligado
+implementando a interface `ProvedorFiscal` em `src/lib/fiscal/provedor.ts`.
+
+- **Notas separadas:** peças/produtos em **NFC-e** (consumidor) ou **NF-e** (com destinatário completo) e
+  serviços (mão de obra) em **NFS-e** — padrão nacional (DPS) ou layout da prefeitura. Emitidas a partir da venda
+  finalizada ou da O.S. entregue, com os dados do cliente. O desconto geral da O.S. é rateado entre as duas notas.
+- **Telas:** botão *Notas fiscais* na venda e na O.S.; menu **Fiscal** com pendências e documentos emitidos;
+  **Configurações → Dados fiscais** (regime, CFOP, CSOSN/CST, códigos do ISS etc.).
+- **Variáveis na Vercel** (Settings → Environment Variables; nunca no banco nem no navegador):
+
+  | Variável | Valor |
+  |---|---|
+  | `FISCAL_PROVEDOR` | `focusnfe` (ou `simulacao` para treinamento) |
+  | `FISCAL_AMBIENTE` | `homologacao` (testes) → `producao` |
+  | `FOCUS_NFE_TOKEN` | token da empresa no painel da Focus NFe |
+
+- **Checklist da implantação:** contratar o provedor; cadastrar a empresa, o certificado A1 e o CSC da NFC-e no painel
+  dele; preencher CNPJ, IE, IM, UF e código IBGE da loja e os dados fiscais em Configurações (validar com o contador);
+  preencher NCM (e CEST) dos produtos; emitir notas de teste em homologação; trocar `FISCAL_AMBIENTE` para `producao`.
+- Os retornos do provedor são gravados pelas funções do banco com a sessão do usuário (sem chave *service_role*).
+  NF-e e NFS-e são assíncronas: a tela consulta a situação sozinha por alguns segundos e há o botão *Consultar*.
+
+## Relatórios
+- **DRE gerencial:** receitas (balcão, peças da O.S., mão de obra, extras), descontos, CMV (custo médio no momento
+  da venda), lucro bruto, comissões e resultado, por mês.
+- **Ordens de Serviço:** por período (entrada ou entrega), situação, técnico e modelo de moto; peças × mão de obra.
+- **Comissões:** por técnico, sobre cada serviço e peça lançados para ele nas O.S. entregues (percentuais do cadastro).

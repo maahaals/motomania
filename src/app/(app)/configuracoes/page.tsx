@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ConfigLoja } from "./ConfigLoja";
+import { provedorConfigurado } from "@/lib/fiscal/provedor";
 import { Usuarios } from "./Usuarios";
 import type { Perfil } from "@/lib/types";
 
@@ -17,7 +18,7 @@ export default async function Configuracoes() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <h1 className="text-2xl font-bold">Configurações</h1>
-      <ConfigLoja config={config} />
+      <ConfigLoja config={config} provedor={provedorConfigurado()} />
       <Usuarios perfis={(perfis ?? []) as Perfil[]} souAdmin={papel === "admin"} />
     </div>
   );

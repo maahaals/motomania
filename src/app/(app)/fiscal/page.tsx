@@ -1,5 +1,13 @@
-import { EmConstrucao } from "@/components/EmConstrucao";
+import { redirect } from "next/navigation";
+import { supabaseServer } from "@/lib/supabase/server";
+import { provedorConfigurado } from "@/lib/fiscal/provedor";
+import { PainelFiscal } from "./PainelFiscal";
 
-export default function Page() {
-  return <EmConstrucao titulo="Fiscal" fase="Fase 6" itens={["NF-e / NFC-e de peças", "NFS-e de serviços (separada)", "Integração com o provedor fiscal escolhido"]} />;
+export const metadata = { title: "Fiscal" };
+
+export default async function Fiscal() {
+  const sb = await supabaseServer();
+  const { data: papel } = await sb.rpc("papel_atual");
+  if (!["admin", "gerente", "balcao"].includes(papel as string)) redirect("/");
+  return <PainelFiscal provedor={provedorConfigurado()} />;
 }

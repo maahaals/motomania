@@ -6,6 +6,7 @@ import {
   Ban, Bike, CheckCircle2, ClipboardList, FileText, HandCoins, History, MessageCircle, PackageCheck, Plus, Printer, Save, Trash2, Wrench,
 } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { NotasFiscais } from "@/components/fiscal/NotasFiscais";
 import type { Cliente, FormaPagamento, Pagamento, Produto } from "@/lib/types";
 import { cn, dataHora, dinheiro, mensagemErro, parseNumero, quantidade } from "@/lib/utils";
 import { FORMAS, linkWhatsApp } from "@/lib/vendas";
@@ -711,6 +712,12 @@ export function EditorOS({ dados, recemAberta }: { dados?: OSCarregada; recemAbe
             <Botao variante="fantasma" className="text-red-700" onClick={() => setModal("cancelar")}><Ban size={16} /> Cancelar O.S.</Botao>
           )}
           {os && <Link href={`/o/os/${os.token_publico}`} target="_blank" className="text-center text-xs text-zinc-500 hover:underline">Link do cliente</Link>}
+
+          {os && os.status !== "cancelada" && podeCaixa && (
+            <NotasFiscais origemTipo="os" origemId={os.id} liberado={os.status === "entregue"}
+              temProdutos={Number(os.total_pecas) > 0} temServicos={Number(os.total_mao_obra) + Number(os.deslocamento) + Number(os.guincho) + Number(os.outros) > 0}
+              motivoBloqueio="As notas (peças e serviços separadas) são emitidas depois da entrega da moto." />
+          )}
         </div>
       </div>
 

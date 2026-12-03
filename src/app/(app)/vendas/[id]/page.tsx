@@ -8,6 +8,7 @@ import { dataHora, dinheiro, quantidade } from "@/lib/utils";
 import { Cartao, Selo } from "@/components/ui";
 import type { FormaPagamento } from "@/lib/types";
 import { AcoesVenda } from "./AcoesVenda";
+import { NotasFiscais } from "@/components/fiscal/NotasFiscais";
 
 export default async function DetalheVenda({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -88,6 +89,10 @@ export default async function DetalheVenda({ params }: { params: Promise<{ id: s
             ) : <p className="text-sm text-zinc-500">Consumidor não identificado (venda direta).</p>}
           </Cartao>
           <AcoesVenda id={v.id} numero={v.numero} cancelavel={v.status === "finalizada"} />
+          {(v.status === "finalizada" || v.status === "cancelada") && (
+            <NotasFiscais origemTipo="venda" origemId={v.id} liberado={v.status === "finalizada"} temProdutos={itens.length > 0} temServicos={false}
+              motivoBloqueio="Venda cancelada: não é possível emitir nota." />
+          )}
         </div>
       </div>
     </div>

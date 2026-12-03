@@ -13,6 +13,8 @@ import "server-only";
  */
 
 export type TipoDocumento = "nfe" | "nfce" | "nfse";
+/** Rota do documento no provedor: NFS-e municipal (nfse) ou padrão nacional (nfsen). */
+export type Rota = "nfe" | "nfce" | "nfse" | "nfsen";
 export type Ambiente = "homologacao" | "producao" | "simulacao";
 export type StatusDocumento = "processando" | "autorizado" | "erro" | "cancelado";
 
@@ -43,9 +45,9 @@ export interface ResumoRecebida {
 export interface ProvedorFiscal {
   nome: string;
   ambiente: Ambiente;
-  emitir(tipo: TipoDocumento, ref: string, payload: unknown): Promise<RespostaDocumento>;
-  consultar(tipo: TipoDocumento, ref: string): Promise<RespostaDocumento>;
-  cancelar(tipo: TipoDocumento, ref: string, justificativa: string): Promise<RespostaDocumento>;
+  emitir(rota: Rota, ref: string, payload: unknown): Promise<RespostaDocumento>;
+  consultar(rota: Rota, ref: string): Promise<RespostaDocumento>;
+  cancelar(rota: Rota, ref: string, justificativa: string): Promise<RespostaDocumento>;
   /** NF-e emitidas contra o CNPJ da loja (Distribuição DF-e) a partir da versão informada. */
   listarRecebidas(cnpj: string, versao: number): Promise<{ notas: ResumoRecebida[]; versao: number; total: number }>;
   manifestarCiencia(chave: string): Promise<void>;
@@ -77,13 +79,13 @@ export function provedorFiscal(): ProvedorFiscal {
 // ---------------------------------------------------------------------------------------------
 // Focus NFe (API v2) — https://doc.focusnfe.com.br
 // ---------------------------------------------------------------------------------------------
-const ROTA: Record<TipoDocumento, string> = { nfe: "nfe", nfce: "nfce", nfse: "nfse" };
 
 function statusFocus(s: unknown): StatusDocumento {
   switch (String(s ?? "")) {
     case "autorizado": return "autorizado";
     case "cancelado": return "cancelado";
-    case "processando_autorizacao": return "processando";
+    case "processando_autorizacao":
+    case "processando": return "processando";
     default: return "erro";
   }
 }
@@ -135,48 +137,49 @@ class FocusNFe implements ProvedorFiscal {
     return c.startsWith("http") ? c : this.base + c;
   }
 
-  private resposta(j: Record<string, unknown>, tipo: TipoDocumento): RespostaDocumento {
+  private resposta(j: Record<string, unknown>, rota: Rota): RespostaDocumento {
+    const servico = rota === "nfse" || rota === "nfsen";
     return {
       status: statusFocus(j.status),
       numero: (j.numero as string) ?? null,
       serie: (j.serie as string) ?? null,
-      chave: (j.chave_nfe as string) ?? null,
+      chave: ((j.chave_nfe ?? j.chave_nfse ?? j.chave) as string) ?? null,
       protocolo: (j.protocolo as string) ?? (j.numero_protocolo as string) ?? null,
       codigo_verificacao: (j.codigo_verificacao as string) ?? null,
       mensagem: mensagemFocus(j),
-      url_danfe: tipo === "nfse" ? this.url(j.url_danfse ?? j.url) : this.url(j.caminho_danfe),
-      url_xml: this.url(j.caminho_xml_nota_fiscal),
+      url_danfe: servico ? this.url(j.url_danfse ?? j.url ?? j.caminho_danfe) : this.url(j.caminho_danfe),
+      url_xml: this.url(j.caminho_xml_nota_fiscal ?? j.caminho_xml),
       bruto: j,
     };
   }
 
-  async emitir(tipo: TipoDocumento, ref: string, payload: unknown): Promise<RespostaDocumento> {
-    const r = await this.req("POST", `/v2/${ROTA[tipo]}?ref=${encodeURIComponent(ref)}`, payload);
+  async emitir(rota: Rota, ref: string, payload: unknown): Promise<RespostaDocumento> {
+    const r = await this.req("POST", `/v2/${rota}?ref=${encodeURIComponent(ref)}`, payload);
     const j = await this.json(r);
     if (r.status === 401) throw new ErroProvedor("Token da Focus NFe recusado. Confira FOCUS_NFE_TOKEN e o ambiente.", 401, j);
     if (r.status >= 400 && r.status !== 422) throw new ErroProvedor(mensagemFocus(j) ?? `Erro ${r.status} no provedor fiscal.`, r.status, j);
     if (r.status === 422) {
       // já enviada antes com esta referência: consulta a situação
-      if (j.codigo === "already_processed" || j.codigo === "pending_operation") return this.consultar(tipo, ref);
+      if (j.codigo === "already_processed" || j.codigo === "pending_operation") return this.consultar(rota, ref);
       return { status: "erro", mensagem: mensagemFocus(j) ?? String(j.codigo ?? "Erro de validação"), bruto: j };
     }
-    return this.resposta(j, tipo);
+    return this.resposta(j, rota);
   }
 
-  async consultar(tipo: TipoDocumento, ref: string): Promise<RespostaDocumento> {
-    const r = await this.req("GET", `/v2/${ROTA[tipo]}/${encodeURIComponent(ref)}`);
+  async consultar(rota: Rota, ref: string): Promise<RespostaDocumento> {
+    const r = await this.req("GET", `/v2/${rota}/${encodeURIComponent(ref)}`);
     const j = await this.json(r);
     if (r.status === 404) return { status: "erro" as const, mensagem: "Documento não encontrado no provedor.", bruto: j };
     if (r.status >= 400) throw new ErroProvedor(mensagemFocus(j) ?? `Erro ${r.status} ao consultar.`, r.status, j);
-    return this.resposta(j, tipo);
+    return this.resposta(j, rota);
   }
 
-  async cancelar(tipo: TipoDocumento, ref: string, justificativa: string): Promise<RespostaDocumento> {
-    const r = await this.req("DELETE", `/v2/${ROTA[tipo]}/${encodeURIComponent(ref)}`, { justificativa });
+  async cancelar(rota: Rota, ref: string, justificativa: string): Promise<RespostaDocumento> {
+    const r = await this.req("DELETE", `/v2/${rota}/${encodeURIComponent(ref)}`, { justificativa });
     const j = await this.json(r);
     if (r.status >= 400) throw new ErroProvedor(mensagemFocus(j) ?? `Erro ${r.status} ao cancelar.`, r.status, j);
     if (j.status !== "cancelado") throw new ErroProvedor(mensagemFocus(j) ?? "O cancelamento não foi aceito.", r.status, j);
-    return { ...this.resposta(j, tipo), status: "cancelado" as const };
+    return { ...this.resposta(j, rota), status: "cancelado" as const };
   }
 
   async listarRecebidas(cnpj: string, versao: number) {
@@ -228,26 +231,28 @@ class Simulacao implements ProvedorFiscal {
   ambiente = "simulacao" as const;
   private static docs = new Map<string, RespostaDocumento>();
 
-  async emitir(tipo: TipoDocumento, ref: string, payload: unknown): Promise<RespostaDocumento> {
-    const p = payload as { items?: unknown[]; servico?: { valor_servicos?: number } };
-    if (tipo !== "nfse" && !p.items?.length) return { status: "erro" as const, mensagem: "Simulação: nota sem itens." };
-    if (tipo === "nfse" && !(Number(p.servico?.valor_servicos) > 0)) return { status: "erro" as const, mensagem: "Simulação: valor do serviço zerado." };
+  async emitir(rota: Rota, ref: string, payload: unknown): Promise<RespostaDocumento> {
+    const p = payload as { items?: unknown[]; servico?: { valor_servicos?: number }; valor_servico?: number };
+    const servico = rota === "nfse" || rota === "nfsen";
+    if (!servico && !p.items?.length) return { status: "erro" as const, mensagem: "Simulação: nota sem itens." };
+    if (servico && !(Number(p.servico?.valor_servicos ?? p.valor_servico) > 0)) return { status: "erro" as const, mensagem: "Simulação: valor do serviço zerado." };
     const numero = String(Math.floor(Date.now() / 1000) % 1_000_000);
     const d: RespostaDocumento = {
       status: "autorizado",
       numero,
-      serie: tipo === "nfse" ? null : "999",
-      chave: tipo === "nfse" ? null : `00000000000000000000${numero.padStart(24, "0")}`.slice(-44),
+      serie: servico ? null : "999",
+      chave: servico ? null : `00000000000000000000${numero.padStart(24, "0")}`.slice(-44),
       protocolo: "SIMULACAO",
-      codigo_verificacao: tipo === "nfse" ? "SIMULA" : null,
+      codigo_verificacao: servico ? "SIMULA" : null,
       mensagem: "Documento simulado — sem valor fiscal.",
       bruto: { simulacao: true, payload },
     };
-    Simulacao.docs.set(`${tipo}:${ref}`, d);
+    Simulacao.docs.set(`${rota}:${ref}`, d);
     return d;
   }
-  async consultar(tipo: TipoDocumento, ref: string): Promise<RespostaDocumento> {
-    return Simulacao.docs.get(`${tipo}:${ref}`) ?? { status: "erro" as const, mensagem: "Simulação: documento não encontrado." };
+  async consultar(rota: Rota, ref: string): Promise<RespostaDocumento> {
+    // Em ambiente serverless a memória não persiste entre requisições: sem registro, considera autorizado.
+    return Simulacao.docs.get(`${rota}:${ref}`) ?? { status: "autorizado" as const, mensagem: "Documento simulado — sem valor fiscal." };
   }
   async cancelar(): Promise<RespostaDocumento> {
     return { status: "cancelado" as const, mensagem: "Cancelamento simulado." };
