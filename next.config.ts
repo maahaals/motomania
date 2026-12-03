@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
     "/api/orcamentos/[token]/pdf": [
       "./public/brand/motomania-logo.png",
       // fontes padrão do PDF (Helvetica) são carregadas dinamicamente pelo pdfkit
-      "./node_modules/pdfkit/js/standard-fonts/*.cjs",
+      "./node_modules/pdfkit/js/standard-fonts/**",
       "./node_modules/pdfkit/js/data/**",
     ],
   },
