@@ -132,7 +132,7 @@ export function EditorOS({ dados, recemAberta }: { dados?: OSCarregada; recemAbe
     })),
   );
 
-  const [tecnicos, setTecnicos] = useState<Tecnico[]>([]);
+  const [tecnicos, setTecnicos] = useState<Tecnico[] | null>(null);
   const [padroes, setPadroes] = useState<ServicoPadrao[]>([]);
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
   const [alterado, setAlterado] = useState(false);
@@ -183,8 +183,8 @@ export function EditorOS({ dados, recemAberta }: { dados?: OSCarregada; recemAbe
     return () => window.removeEventListener("beforeunload", h);
   }, [alterado]);
 
-  const tecnicoPadrao = tecnicoId || (tecnicos.length === 1 ? String(tecnicos[0].id) : "");
-  const tecnicosAtivos = tecnicos.filter((t) => t.ativo || [tecnicoId, ...servicos.map((s) => s.tecnico_id), ...pecas.map((p) => p.tecnico_id)].includes(String(t.id)));
+  const tecnicoPadrao = tecnicoId || (tecnicos?.length === 1 ? String(tecnicos[0].id) : "");
+  const tecnicosAtivos = (tecnicos ?? []).filter((t) => t.ativo || [tecnicoId, ...servicos.map((s) => s.tecnico_id), ...pecas.map((p) => p.tecnico_id)].includes(String(t.id)));
 
   // --------------------------------------------------------------- Cálculo
   const calc = useMemo(() => {
@@ -423,7 +423,7 @@ export function EditorOS({ dados, recemAberta }: { dados?: OSCarregada; recemAbe
 
       {encerrada && os?.status === "cancelada" && <Aviso>O.S. cancelada{os.motivo_cancelamento ? `: ${os.motivo_cancelamento}` : ""}.</Aviso>}
       {encerrada && os?.status === "entregue" && <Aviso tipo="info">O.S. entregue em {dataHora(os.saida_em)}. Garantia até {os.garantia_ate?.split("-").reverse().join("/")}.</Aviso>}
-      {tecnicos.length === 0 && (
+      {tecnicos?.length === 0 && (
         <Aviso tipo="info">Nenhum técnico cadastrado. {pode("admin", "gerente") ? <Link className="underline" href="/os/tecnicos">Cadastre os técnicos</Link> : "Peça a um gerente para cadastrar os técnicos"} para lançar serviços e peças.</Aviso>
       )}
 
@@ -733,7 +733,7 @@ function LinhaResumo({ rotulo, valor }: { rotulo: string; valor: number }) {
   return (
     <div className="flex justify-between">
       <dt className="text-zinc-600">{rotulo}</dt>
-      <dd className={cn("tabular-nums", valor < 0 && "text-emerald-700")}>{valor < 0 ? `− ${dinheiro(-valor)}` : dinheiro(valor)}</dd>
+      <dd className={cn("tabular-nums", valor < 0 && "text-emerald-700")}>{valor < 0 ? `− ${dinheiro(-valor)}` : dinheiro(valor || 0)}</dd>
     </div>
   );
 }
