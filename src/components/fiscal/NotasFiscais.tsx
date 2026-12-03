@@ -175,7 +175,7 @@ export function NotasFiscais({ origemTipo, origemId, liberado, temProdutos, temS
       <Modal aberto={!!tipo} aoFechar={() => !ocupado && setTipo(null)} titulo={tipo ? `Emitir ${TIPOS_DOC[tipo].rotulo}` : ""}>
         {tipo && (
           <div className="flex flex-col gap-3 text-sm">
-            <p className="text-zinc-600">{TIPOS_DOC[tipo].descricao} com os dados do cliente {origemTipo === "os" ? "da O.S." : "da venda"}.</p>
+            <p className="text-zinc-600">{TIPOS_DOC[tipo].descricao}. Usa os dados do cliente e os valores {origemTipo === "os" ? "da ordem de serviço" : "da venda"}.</p>
             {!previa && !erro && <p className="flex items-center gap-2 text-zinc-500"><Loader2 size={14} className="animate-spin" /> Conferindo os dados…</p>}
             {previa && (
               <>

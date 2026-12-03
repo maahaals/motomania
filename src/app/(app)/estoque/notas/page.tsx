@@ -124,7 +124,7 @@ export default function NotasEntrada() {
       </div>
 
       {ocupado && <Aviso tipo="info">{ocupado}</Aviso>}
-      <Aviso><span className="whitespace-pre-line">{erro}</span></Aviso>
+      {erro && <Aviso><span className="whitespace-pre-line">{erro}</span></Aviso>}
       <Aviso tipo="ok">{ok}</Aviso>
 
       <div className="overflow-auto rounded-lg border border-zinc-200 bg-white">

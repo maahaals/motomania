@@ -242,7 +242,7 @@ export default function ConferenciaNota() {
           Entrada concluída: {resultado.entradas} item(ns) somados ao estoque{resultado.novos ? `, ${resultado.novos} produto(s) novo(s) cadastrado(s)` : ""}{resultado.ignorados ? `, ${resultado.ignorados} ignorado(s)` : ""}.
         </Aviso>
       )}
-      <Aviso><span className="whitespace-pre-line">{erro}</span></Aviso>
+      {erro && <Aviso><span className="whitespace-pre-line">{erro}</span></Aviso>}
       <Aviso tipo="ok">{ok}</Aviso>
 
       {nota.status !== "resumo" && (

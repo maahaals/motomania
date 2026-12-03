@@ -397,7 +397,6 @@ export function montarNotaServicos(o: OrigemFiscal, loja: LojaFiscal, numeroDps:
 
   let payload: Record<string, unknown>;
   if (nacional) {
-    if (numeroDps == null) avisos.push("O número da DPS é definido na emissão.");
     payload = {
       data_emissao: data,
       data_competencia: data.slice(0, 10),

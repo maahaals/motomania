@@ -77,7 +77,7 @@ export default function DRE() {
                   <tr key={d.rotulo} className={cn(d.tipo === "sub" && "bg-zinc-50 font-semibold", d.tipo === "total" && "bg-carvao-900 font-bold text-white hover:bg-carvao-900", (d.tipo === "pct" || d.tipo === "qtd") && "text-xs text-zinc-500")}>
                     <td className={cn(!d.tipo || d.tipo === "neg" ? "pl-6" : "")}>{d.rotulo}</td>
                     {colunas.map((c) => {
-                      const v = d.valor(c);
+                      const v = d.valor(c) || 0; // evita "-R$ 0,00"
                       return <td key={c.mes} className={cn("num", d.tipo === "total" && (v < 0 ? "text-red-300" : "text-ouro-400"), d.tipo === "neg" && v < 0 && "text-red-700")}>{fmt(d, v)}</td>;
                     })}
                   </tr>
